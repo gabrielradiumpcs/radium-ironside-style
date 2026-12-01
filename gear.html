@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Gear | Radium PCs, Ironside preview</title>
+<meta name="description" content="Design preview of a Radium PCs website. Not a store.">
+<link rel="icon" href="img/brand/ra-tile-black-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..600&family=Share+Tech+Mono&family=Tomorrow:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?i1">
+<script>try{var m=location.search.match(/[?&]sale=([01])/);if(m)localStorage.setItem('rd-sale',m[1]);if(localStorage.getItem('rd-sale')!=='0')document.documentElement.classList.add('sale')}catch(e){document.documentElement.classList.add('sale')}</script>
+<script src="assets/data.js?i1" defer></script>
+<script src="assets/site.js?i1" defer></script>
+<style>
+/* Ironside's "Forge your PC" head (a photo-filled display word, a mono step line, a short line on the right,
+   a dot-matrix band with the toggle), over Ironside's card grid for Radium's gear. */
+.dhead .dsp{background-image:url(https://radiumpcs.com.au/cdn/shop/files/7_Sakura_white.png?width=1400);background-position:50% 50%}
+.gtop{display:grid;gap:12px;margin-top:24px}
+.gtop p:last-child{font-size:18px;line-height:1.25;max-width:30em}
+.fband{margin-top:24px;padding:14px var(--gut);background:var(--dots);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--gut));padding:0 var(--gut)}
+.bar2::-webkit-scrollbar{display:none}
+.bar2 .chip{flex:none}
+.tools{display:flex;justify-content:flex-end;margin-top:20px}
+.tools select.inp{width:auto;min-width:200px;height:44px}
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 12px;margin-top:24px}
+.gt{position:relative;display:flex;flex-direction:column;scroll-margin-top:120px}
+.gt.hl .im{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--or)}
+.gt .im{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#fff;border-radius:var(--r);margin-bottom:12px}
+.gt .im img{width:100%;height:100%;object-fit:contain;padding:6%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.gt:hover .im img{transform:scale(1.04)}
+.gt .im.cover img{object-fit:cover;padding:0}
+.gt .im .cc{pointer-events:none;background:var(--bg)}
+.gt h3{font:350 18px/1.15 var(--f);padding-bottom:9px;border-bottom:1px solid var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2.3em + 10px)}
+.gt .mr{font:400 14px/1.2 var(--fm);text-transform:uppercase;color:var(--ink2);padding:9px 0;border-bottom:1px solid var(--rule)}
+.gt .mr.pr{color:var(--ink);font-size:16px}
+.gt .row{display:flex;gap:6px;margin-top:12px}
+.gt .row select{flex:none;width:76px;height:48px}
+.gt .add{flex:1;padding:0 10px}
+.gt .lnk{margin-top:12px;width:100%}
+.none{padding:48px 0;display:grid;gap:20px;justify-items:start}
+@media (min-width:700px){.gg{grid-template-columns:repeat(3,minmax(0,1fr))}.gtop{grid-template-columns:1fr 1fr;align-items:end}}
+@media (min-width:1024px){
+  .gtop{margin-top:40px}
+  .fband{display:flex;justify-content:center;padding:22px var(--gut);margin-top:36px}
+  .bar2{margin:0;padding:0;overflow:visible;flex-wrap:wrap;justify-content:center}
+  .gg{grid-template-columns:repeat(4,minmax(0,1fr));gap:56px 20px;margin-top:28px}
+  .gt h3{font-size:22px}
+}
+@media (min-width:1360px){.gg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body data-nav="gear">
+<script>(function(){var c=(location.search.match(/[?&]cat=([a-z]+)/)||[])[1];if(c)document.body.setAttribute("data-nav",c==="themes"?"themes":"gear-"+c);})();</script>
+<div id="hdr"></div>
+<main id="main">
+  <div class="wrap dhead"><h1 class="dsp fill" id="gh">Gear</h1>
+    <div class="gtop"><p class="eyb" id="count" aria-live="polite"></p><p>Keyboards, mice, monitors and laptops we stock and ship from Yarraville.</p></div></div>
+  <div class="fband"><div class="bar2" role="group" aria-label="Category" id="cats"></div></div>
+  <div class="wrap">
+    <div class="tools"><label class="sr" for="sort">Sort</label><select class="inp" id="sort"><option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></div>
+    <div id="res"></div>
+  </div>
+</main>
+<div id="ftr"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var D = RD.D, CATS = [['', 'All'], ['themes', 'Theme packs']].concat(D.gearCats);
+  var st = { cat: RD.param('cat') || '', sort: RD.param('sort') || 'feat' };
+  if (!CATS.some(function (c) { return c[0] === st.cat; })) st.cat = '';
+  function inCat(g) { return !st.cat || (st.cat === 'themes' ? !!g.pack : g.cat === st.cat); }
+  function tile(g) {
+    var im = '<span class="im' + (g.pack ? ' cover' : '') + '"><img src="' + RD.gearImg(g, 480) + '" alt="' + RD.esc(g.name) + '" loading="lazy"><span class="cc">' + RD.esc(g.brand) + '</span></span>';
+    var act = g.pack ? '<a class="btn ghost lnk" href="pc.html?id=mecha-core#addons">Add with a PC</a>'
+      : '<div class="row">' + (g.sizes ? '<label class="sr" for="sz-' + g.id + '">Size</label><select class="inp" id="sz-' + g.id + '">' + g.sizes.map(function (z) { return '<option' + (z === 'M' ? ' selected' : '') + '>' + z + '</option>'; }).join('') + '</select>' : '') +
+        '<button class="btn add" type="button" data-add="' + g.id + '">Add to cart</button></div>';
+    return '<div class="gt" id="g-' + g.id + '">' + im + '<h3>' + RD.esc(g.name) + '</h3><p class="mr">' + RD.esc((D.gearCats.filter(function (c) { return c[0] === g.cat; })[0] || ['', 'Radium-made'])[1]) + '</p><p class="mr pr">' + RD.fmt(g.price) + '</p>' + act + '</div>';
+  }
+  function render() {
+    RD.$('#cats').innerHTML = CATS.map(function (c) {
+      return '<button class="chip" type="button" data-cat="' + c[0] + '" aria-pressed="' + (st.cat === c[0]) + '">' + c[1] + '</button>';
+    }).join('');
+    var l = D.gear.filter(inCat);
+    if (st.sort !== 'feat') l = l.slice().sort(function (a, b) { return st.sort === 'low' ? a.price - b.price : b.price - a.price; });
+    RD.$('#count').textContent = l.length + (l.length === 1 ? ' product' : ' products') + ' :: ships in 1 to 3 days';
+    var cn = (CATS.filter(function (c) { return c[0] === st.cat; })[0] || [0, 'Gear'])[1];
+    if (!st.cat) cn = 'Gear';
+    RD.$('#gh').textContent = cn; document.title = cn + ' | Radium PCs, Ironside preview';
+    RD.$('#gh').style.fontSize = cn.length > 9 ? 'clamp(44px,9vw,150px)' : '';
+    RD.$('#res').innerHTML = '<div class="gg">' + l.map(tile).join('') + '</div>';
+    RD.$('#sort').value = st.sort;
+    var u = new URLSearchParams(); if (st.cat) u.set('cat', st.cat); if (st.sort !== 'feat') u.set('sort', st.sort);
+    history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '') + location.hash);
+  }
+  RD.$('#main').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-cat]');
+    if (c) { st.cat = c.getAttribute('data-cat'); render(); RD.$('[data-cat="' + st.cat + '"]').focus(); return; }
+    var a = e.target.closest('[data-add]');
+    if (a) { var id = a.getAttribute('data-add'), sz = RD.$('#sz-' + id); RD.cart.addGear(id, sz ? sz.value : ''); RD.openCart(); }
+  });
+  RD.$('#sort').addEventListener('change', function (e) { st.sort = e.target.value; render(); });
+  render();
+  if (location.hash.indexOf('#g-') === 0) {
+    var t = document.getElementById(location.hash.slice(1));
+    if (!t) { st.cat = ''; render(); t = document.getElementById(location.hash.slice(1)); }
+    if (t) { t.scrollIntoView(); t.classList.add('hl'); setTimeout(function () { t.classList.remove('hl'); }, 2400); }
+  }
+});
+</script>
+</body>
+</html>
